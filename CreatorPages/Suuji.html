@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suuji | Grand Master Terminal</title>
+    <style>
+        :root {
+            --bg-base: #030305;
+            --panel-bg: rgba(10, 10, 15, 0.85);
+            --border-glow: rgba(0, 229, 255, 0.4);
+            --accent-cyan: #00E5FF;
+            --accent-pink: #FF0055;
+            --text-main: #E0E0E0;
+            --text-muted: #666670;
+            --font-mono: 'Consolas', 'Courier New', monospace;
+            --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-cyan) var(--bg-base);
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        #kinetic-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #boot-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: var(--bg-base);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 3rem;
+            font-family: var(--font-mono);
+            color: var(--accent-cyan);
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .log-line {
+            margin-bottom: 0.4rem;
+            opacity: 0;
+            transform: translateX(-10px);
+            animation: boot-in 0.2s forwards;
+            font-size: 0.9rem;
+        }
+
+        #system-ui {
+            position: relative;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-template-rows: auto 1fr auto;
+            gap: 1.2rem;
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            height: 100vh;
+            opacity: 0;
+            transition: opacity 1.2s ease-in;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1.2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .identity-panel {
+            grid-column: span 12;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            position: relative;
+            display: inline-block;
+            letter-spacing: -2px;
+            color: #fff;
+        }
+
+        h1::before, h1::after {
+            content: 'Suuji';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0.7;
+        }
+        h1::before { color: #ff00c1; z-index: -1; animation: glitch-offset 3s infinite; }
+        h1::after { color: #00fff0; z-index: -2; animation: glitch-offset 3s infinite reverse; }
+
+        .inspector-panel {
+            grid-column: span 8;
+            grid-row: span 2;
+        }
+
+        .inspector-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .inspector-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .hierarchy {
+            border-right: 1px solid rgba(255,255,255,0.05);
+            padding-right: 0.5rem;
+            overflow-y: auto;
+        }
+
+        .hierarchy-item {
+            padding: 0.8rem;
+            font-size: 0.85rem;
+            font-family: var(--font-mono);
+            cursor: pointer;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            transition: all 0.2s;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            border: 1px solid transparent;
+        }
+
+        .hierarchy-item svg { margin-right: 10px; width: 16px; height: 16px; }
+        .hierarchy-item:hover { background: rgba(0, 229, 255, 0.05); color: var(--text-main); }
+        .hierarchy-item.active { 
+            background: rgba(0, 229, 255, 0.1); 
+            color: var(--accent-cyan); 
+            border-color: rgba(0, 229, 255, 0.2);
+            border-left: 3px solid var(--accent-cyan); 
+        }
+
+        .property-view {
+            background: rgba(0,0,0,0.3);
+            border-radius: 6px;
+            padding: 1.5rem;
+            font-family: var(--font-mono);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .desc-text {
+            color: var(--text-main);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            border-left: 2px solid var(--accent-pink);
+            padding-left: 1rem;
+        }
+
+        .exec-link {
+            align-self: flex-start;
+            padding: 0.6rem 1.2rem;
+            background: rgba(0, 229, 255, 0.1);
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .exec-link:hover {
+            background: var(--accent-cyan);
+            color: #000;
+        }
+
+        .code-panel {
+            grid-column: span 4;
+            grid-row: span 2;
+            overflow: hidden;
+        }
+
+        #code-display { 
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            line-height: 1.4;
+            color: #d4d4d4;
+            white-space: pre-wrap;
+            height: 100%;
+            overflow-y: hidden;
+        }
+
+        /* --- Social & Redirect Panel --- */
+        .social-panel {
+            grid-column: span 12;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        /* --- Custom Redirect Slider --- */
+        .redirect-container {
+            width: 320px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: 22px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            user-select: none;
+            cursor: pointer;
+        }
+
+        .redirect-text {
+            width: 100%;
+            text-align: center;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #slider-thumb {
+            position: absolute;
+            left: 4px;
+            top: 4px;
+            height: 34px;
+            width: 80px;
+            background: linear-gradient(90deg, var(--accent-cyan), #0099ff);
+            border-radius: 18px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+            transition: none; /* Controlled by JS */
+        }
+
+        #slider-thumb svg {
+            width: 18px;
+            height: 18px;
+            color: #000;
+        }
+
+        .thumb-reset-anim {
+            transition: left 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #00FF88;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            box-shadow: 0 0 10px #00FF88;
+        }
+
+        @keyframes boot-in { to { opacity: 1; transform: translateX(0); } }
+        
+        @keyframes glitch-offset {
+            0% { transform: translate(0); }
+            20% { transform: translate(-1px, 1px); }
+            40% { transform: translate(-1px, -1px); }
+            60% { transform: translate(1px, 1px); }
+            80% { transform: translate(1px, -1px); }
+            100% { transform: translate(0); }
+        }
+
+        @media (max-width: 1100px) {
+            #system-ui { grid-template-columns: 1fr; height: auto; }
+            .inspector-panel, .code-panel, .social-panel { grid-column: span 1; }
+            .inspector-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="kinetic-canvas"></canvas>
+    <div id="boot-screen"></div>
+
+    <main id="system-ui">
+        <!-- Identity Header -->
+        <div class="panel identity-panel">
+            <div>
+                <h1>Suuji</h1>
+                <p style="color: var(--text-muted); font-family: var(--font-mono); margin-top: 0.5rem; letter-spacing: 1px;">
+                    UNITY_ENGINE_EXPERT // TECHNICAL_ARTIST // ANALYTICAL_OPTIMIZER
+                </p>
+            </div>
+            <div style="text-align: right;">
+                <div style="color: var(--accent-cyan); font-family: var(--font-mono); font-size: 1.1rem;"><span class="status-dot"></span>LIVE_PROCESS_ACTIVE</div>
+                <div id="runtime-clock" style="color: var(--text-muted); font-size: 0.8rem; font-family: var(--font-mono);">UPTIME: 00:00:00</div>
+            </div>
+        </div>
+
+        <!-- Populated Scene Inspector -->
+        <div class="panel inspector-panel">
+            <div class="inspector-header">
+                <h2 style="font-size: 0.9rem; letter-spacing: 3px; color: var(--accent-cyan);">RESOURCE_HIERARCHY</h2>
+                <span style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem;">[OWNER: SUUJI_NO_KAMI]</span>
+            </div>
+            <div class="inspector-grid">
+                <div class="hierarchy" id="hierarchy">
+                    <div class="hierarchy-item active" onclick="updateInspector('github')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                        GitHub_Repository
+                    </div>
+                    <div class="hierarchy-item" onclick="updateInspector('youtube')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>
+                        YouTube_Archive
+                    </div>
+                    <div class="hierarchy-item" onclick="updateInspector('x')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>
+                        X_Neural_Link
+                    </div>
+                </div>
+                <div class="property-view" id="property-view">
+                    <!-- Dynamic Inspector Data -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Unity C# Stream -->
+        <div class="panel code-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <h2 style="font-size: 0.75rem; color: var(--accent-cyan); font-family: var(--font-mono);">LIVE_PROCESS: EGOLAST_ENGINE.cs [Example]</h2>
+                <span style="font-size: 0.65rem; color: var(--text-muted);">IO: BambooStandManager.cs</span>
+            </div>
+            <div id="code-display"></div>
+        </div>
+
+        <!-- Navigation & Escape Slider -->
+        <div class="social-panel">
+            <div class="redirect-container" id="redirect-slider">
+                <div class="redirect-text">SLIDE TO EXIT_SYSTEM</div>
+                <div id="slider-thumb">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </div>
+            </div>
+            <span style="color: var(--text-muted); font-size: 0.7rem; font-family: var(--font-mono); letter-spacing: 2px;">EGOLAST_PRECISION_SYSTEMS // KERNEL_ACTIVE</span>
+        </div>
+    </main>
+
+    <script>
+        // --- Slider Logic ---
+        const sliderContainer = document.getElementById('redirect-slider');
+        const thumb = document.getElementById('slider-thumb');
+        let isDragging = false;
+        let startX = 0;
+        let currentPos = 4; // starting left offset
+
+        const handleStart = (e) => {
+            isDragging = true;
+            startX = (e.type === 'mousedown') ? e.clientX : e.touches[0].clientX;
+            thumb.classList.remove('thumb-reset-anim');
+        };
+
+        const handleMove = (e) => {
+            if (!isDragging) return;
+            const x = (e.type === 'mousemove') ? e.clientX : e.touches[0].clientX;
+            const delta = x - startX;
+            const containerWidth = sliderContainer.offsetWidth;
+            const thumbWidth = thumb.offsetWidth;
+            const maxPos = containerWidth - thumbWidth - 4;
+            
+            let newPos = 4 + delta;
+            newPos = Math.max(4, Math.min(newPos, maxPos));
+            
+            currentPos = newPos;
+            thumb.style.left = `${newPos}px`;
+
+            // Visual feedback - opacity of text
+            const progress = (newPos - 4) / (maxPos - 4);
+            document.querySelector('.redirect-text').style.opacity = 1 - progress;
+        };
+
+        const handleEnd = () => {
+            if (!isDragging) return;
+            isDragging = false;
+            
+            const containerWidth = sliderContainer.offsetWidth;
+            const thumbWidth = thumb.offsetWidth;
+            const maxPos = containerWidth - thumbWidth - 4;
+
+            // If slided fully (within 5px margin)
+            if (currentPos >= maxPos - 5) {
+                window.location.href = "../index.html";
+            } else {
+                // Return to zero with animation
+                thumb.classList.add('thumb-reset-anim');
+                thumb.style.left = '4px';
+                currentPos = 4;
+                document.querySelector('.redirect-text').style.opacity = 1;
+            }
+        };
+
+        sliderContainer.addEventListener('mousedown', handleStart);
+        window.addEventListener('mousemove', handleMove);
+        window.addEventListener('mouseup', handleEnd);
+        
+        sliderContainer.addEventListener('touchstart', handleStart);
+        window.addEventListener('touchmove', handleMove);
+        window.addEventListener('touchend', handleEnd);
+
+        // --- Code Generator Logic ---
+        const codeSnippet = `// example ==> BambooStandManager.cs
+using System.Collections.Generic;
+using UnityEngine;
+
+public class BambooStandManager : MonoBehaviour
+{
+    public enum TierState { tier1, tier2, tier3 }
+    public TierState tierState;
+    public List<Bamboo> bamboos = new List<Bamboo>();
+    public List<string> buttonCodes = new List<string>();
+    public static BambooStandManager instance;
+    public Animator animator;
+    public int slicedBamboos = 0;
+    private bool tier1Setup = false, tier2Setup = false, tier3Setup = false;
+
+    public enum GameType { Classic, RandomEachFail }
+    public GameType gameType = GameType.Classic;
+
+    void Awake() {
+        if (instance == null) instance = this;
+    }
+
+    void Start() {
+        tierState = TierState.tier1;
+        SetStand(tierState);
+    }
+
+    public void SetStand(TierState tierState) {
+        slicedBamboos = 0;
+        animator.speed = 1;
+        if (tierState == TierState.tier1) {
+            if (gameType == GameType.Classic) {
+                if (!tier1Setup) { SetUpBamboos(3); tier1Setup = true; }
+                else ReloadBamboos(3);
+            } else SetUpBamboos(3);
+        }
+        else if (tierState == TierState.tier2) {
+            if (gameType == GameType.Classic) {
+                if (!tier2Setup) { SetUpBamboos(5); tier2Setup = true; }
+                else ReloadBamboos(5);
+            } else SetUpBamboos(5);
+        }
+        else if (tierState == TierState.tier3) {
+            if (gameType == GameType.Classic) {
+                if (!tier3Setup) { SetUpBamboos(7); tier3Setup = true; }
+                else ReloadBamboos(7);
+            } else SetUpBamboos(7);
+        }
+    }
+
+    private void ReloadBamboos(int bambooCount) {
+        for (int i = 0; i < bambooCount; i++) {
+            bamboos[i].gameObject.SetActive(true);
+        }
+    }
+
+    private void SetUpBamboos(int bambooCount) {
+        for (int i = 0; i < bamboos.Count; i++) {
+            if (i < bambooCount) {
+                bamboos[i].gameObject.SetActive(true);
+                bamboos[i].buttonCode = buttonCodes[Random.Range(0, buttonCodes.Count)];
+                bamboos[i].id = i;
+                bamboos[i].UpdateImage();
+            } else bamboos[i].gameObject.SetActive(false);
+        }
+    }
+
+    public void IncreaseSlicedBamboos() { slicedBamboos++; }
+
+    void Update() {
+        if (InputIndexer.instance.inputs.Count > 0) animator.SetTrigger("Strike");
+        if (tierState == TierState.tier1 && slicedBamboos == 3) TierPass(TierState.tier2);
+        else if (tierState == TierState.tier2 && slicedBamboos == 5) TierPass(TierState.tier3);
+        else if (tierState == TierState.tier3 && slicedBamboos == 7) Debug.Log("Player won.");
+    }
+
+    private void TierPass(TierState newTierState) {
+        tierState = newTierState;
+        SetStand(tierState);
+        ResetTier();
+    }
+
+    public void ResetTier() {
+        animator.gameObject.SetActive(false);
+        InputIndexer.instance.ResetList();
+        SetStand(tierState);
+        Invoke("ReAnimatePlayer", 2f);
+    }
+}`;
+
+        const codeDisplay = document.getElementById('code-display');
+        let charIndex = 0;
+
+        function typeCode() {
+            if (charIndex < codeSnippet.length) {
+                codeDisplay.textContent += codeSnippet.charAt(charIndex);
+                charIndex++;
+                if (codeDisplay.scrollHeight > codeDisplay.parentElement.clientHeight - 20) {
+                    codeDisplay.textContent = codeDisplay.textContent.substring(codeSnippet.length > 500 ? 50 : 0);
+                }
+                setTimeout(typeCode, 15);
+            } else {
+                setTimeout(() => {
+                    codeDisplay.textContent = "";
+                    charIndex = 0;
+                    typeCode();
+                }, 3000);
+            }
+        }
+
+        // --- Boot Sequence ---
+        const logs = [
+            "> AUTHENTICATING SUUJI_NO_KAMI...",
+            "> SYNCING EGOLAST_ENGINE_CORE...",
+            "> LOADING MODULE: BambooStandManager.cs",
+            "> STREAM_ESTABLISHED."
+        ];
+        const boot = document.getElementById('boot-screen');
+        logs.forEach((t, i) => {
+            setTimeout(() => {
+                const d = document.createElement('div');
+                d.className = 'log-line';
+                d.textContent = t;
+                boot.appendChild(d);
+                if(i === logs.length-1) {
+                    setTimeout(() => {
+                        boot.style.opacity = '0';
+                        document.getElementById('system-ui').style.opacity = '1';
+                        setTimeout(() => {
+                            boot.style.display = 'none';
+                            typeCode();
+                        }, 600);
+                    }, 800);
+                }
+            }, i * 150);
+        });
+
+        // --- Live Clock ---
+        setInterval(() => {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('runtime-clock').textContent = `UPTIME: ${h}:${m}:${s}`;
+        }, 1000);
+
+        // --- Inspector Data ---
+        const inspectorData = {
+            github: {
+                desc: "The primary forge of logic. Containing core Unity engine extensions, high-performance C# algorithms, and specialized rendering pipelines.",
+                url: "https://github.com/SuujiNoKami"
+            },
+            youtube: {
+                desc: "Visual verification of technical implementations. High-fidelity VODs showcasing engine performance and technical art breakdowns.",
+                url: "https://www.youtube.com/@SuujiNoKami"
+            },
+            x: {
+                desc: "The high-frequency community buffer. Real-time development logs and analytical insights into engine architecture.",
+                url: "https://x.com/suujinokami"
+            }
+        };
+
+        function updateInspector(id) {
+            const view = document.getElementById('property-view');
+            const items = document.querySelectorAll('.hierarchy-item');
+            items.forEach(el => el.classList.remove('active'));
+            const target = Array.from(items).find(el => el.getAttribute('onclick').includes(id));
+            if(target) target.classList.add('active');
+            const data = inspectorData[id];
+            view.innerHTML = `<div class="desc-text">${data.desc}</div><a href="${data.url}" target="_blank" class="exec-link">Execute: Open_Link</a>`;
+        }
+        updateInspector('github');
+
+        // --- Kinetic Background ---
+        const canvas = document.getElementById('kinetic-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [];
+
+        function init() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            particles = [];
+            for(let i=0; i<80; i++) particles.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                vx: (Math.random()-0.5)*0.3,
+                vy: (Math.random()-0.5)*0.3,
+                r: Math.random() * 1.1
+            });
+        }
+
+        function loop() {
+            ctx.clearRect(0,0,width,height);
+            particles.forEach((p, i) => {
+                p.x += p.vx; p.y += p.vy;
+                if(p.x < 0 || p.x > width) p.vx *= -1;
+                if(p.y < 0 || p.y > height) p.vy *= -1;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+                ctx.fillStyle = 'rgba(0, 229, 255, 0.15)';
+                ctx.fill();
+            });
+            requestAnimationFrame(loop);
+        }
+        window.addEventListener('resize', init);
+        init(); loop();
+    </script>
+</body>
+</html>
