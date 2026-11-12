@@ -6,6 +6,20 @@
     <title>CHAOS DWELLER: Havoc Of Tyranny | Egolast Games</title>
     <meta name="description" content="Fuel your rage, earn your people's trust, and rise to power. CHAOS DWELLER: Havoc Of Tyranny - Available on Steam.">
     
+    <!-- Open Graph / Social Meta -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.egolast.com/">
+    <meta property="og:title" content="CHAOS DWELLER: Havoc Of Tyranny | Egolast Games">
+    <meta property="og:description" content="Fuel your rage, earn your people's trust, and rise to power. CHAOS DWELLER: Havoc Of Tyranny - Available on Steam.">
+    <meta property="og:image" content="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3477270/94bfb5f5206bb30c3ec125222291ed0ea1b25edc/header.jpg?t=1743796386">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CHAOS DWELLER: Havoc Of Tyranny | Egolast Games">
+    <meta name="twitter:description" content="Fuel your rage, earn your people's trust, and rise to power. Available on Steam.">
+    <meta name="twitter:image" content="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3477270/94bfb5f5206bb30c3ec125222291ed0ea1b25edc/header.jpg?t=1743796386">
+
+    <!-- Inline SVG Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a0a0a'/%3E%3Cpath d='M32 8L50 26L32 56L14 26Z' fill='none' stroke='%238a0000' stroke-width='4'/%3E%3Cpath d='M32 16L42 26L32 44L22 26Z' fill='%23dc2626'/%3E%3C/svg%3E">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
@@ -24,6 +38,7 @@
                     colors: {
                         chaos: {
                             red: '#8a0000',
+                            crimson: '#c81e1e',
                             dark: '#0a0a0a',
                             gray: '#1a1a1a',
                             light: '#e5e5e5'
@@ -34,7 +49,8 @@
                         body: ['Lato', 'sans-serif'],
                     },
                     animation: {
-                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in-up': 'fadeInUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) both',
                     }
                 }
             }
@@ -47,22 +63,54 @@
             width: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #000;
+            background: #050505;
         }
         ::-webkit-scrollbar-thumb {
-            background: #8a0000;
+            background: linear-gradient(180deg, #8a0000, #dc2626);
             border-radius: 4px;
         }
 
-        /* Glitch Effect for Title */
+        /* Scroll Progress Bar */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            width: 0%;
+            background: linear-gradient(90deg, #8a0000, #ef4444, #ff0055);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+            z-index: 60;
+            transition: width 0.08s linear;
+        }
+
+        /* Hero Entrance Keyframes */
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(24px);
+                filter: blur(4px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+                filter: blur(0);
+            }
+        }
+
+        .hero-stagger-1 { animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+        .hero-stagger-2 { animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
+        .hero-stagger-3 { animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both; }
+        .hero-stagger-4 { animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both; }
+
+        /* Fixed Glitch Effect (transparent, modern clip-path) */
         .glitch-wrapper {
             position: relative;
         }
         .glitch {
             position: relative;
             color: white;
-            letter-spacing: 0.1em;
-            /* Animation handled by JS for randomness or simple CSS below */
+            letter-spacing: 0.08em;
+            text-shadow: 0 0 40px rgba(138, 0, 0, 0.55);
         }
         .glitch::before,
         .glitch::after {
@@ -72,36 +120,36 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: #000; /* Matches bg */
+            background: transparent;
+            pointer-events: none;
         }
         .glitch::before {
-            left: 2px;
-            text-shadow: -1px 0 #ff00c1;
-            clip: rect(44px, 450px, 56px, 0);
-            animation: glitch-anim 5s infinite linear alternate-reverse;
+            transform: translateX(2px);
+            text-shadow: -2px 0 rgba(255, 0, 128, 0.85);
+            clip-path: inset(40% 0 45% 0);
+            animation: glitch-anim 4.5s infinite linear alternate-reverse;
         }
         .glitch::after {
-            left: -2px;
-            text-shadow: -1px 0 #00fff9;
-            clip: rect(44px, 450px, 56px, 0);
-            animation: glitch-anim2 5s infinite linear alternate-reverse;
+            transform: translateX(-2px);
+            text-shadow: 2px 0 rgba(0, 229, 255, 0.75);
+            clip-path: inset(15% 0 65% 0);
+            animation: glitch-anim2 3.8s infinite linear alternate-reverse;
         }
 
         @keyframes glitch-anim {
-            0% { clip: rect(38px, 9999px, 81px, 0); }
-            20% { clip: rect(72px, 9999px, 15px, 0); }
-            40% { clip: rect(10px, 9999px, 86px, 0); }
-            60% { clip: rect(45px, 9999px, 63px, 0); }
-            80% { clip: rect(58px, 9999px, 13px, 0); }
-            100% { clip: rect(21px, 9999px, 96px, 0); }
+            0%, 72%, 100% { clip-path: inset(0 0 100% 0); opacity: 0; }
+            74% { clip-path: inset(18% 0 62% 0); opacity: 0.9; }
+            78% { clip-path: inset(52% 0 28% 0); opacity: 0.85; }
+            82% { clip-path: inset(8% 0 78% 0); opacity: 0.7; }
+            86% { clip-path: inset(70% 0 12% 0); opacity: 0.9; }
+            90% { clip-path: inset(35% 0 45% 0); opacity: 0.6; }
         }
         @keyframes glitch-anim2 {
-            0% { clip: rect(12px, 9999px, 56px, 0); }
-            20% { clip: rect(44px, 9999px, 11px, 0); }
-            40% { clip: rect(62px, 9999px, 24px, 0); }
-            60% { clip: rect(15px, 9999px, 88px, 0); }
-            80% { clip: rect(33px, 9999px, 45px, 0); }
-            100% { clip: rect(77px, 9999px, 9px, 0); }
+            0%, 65%, 100% { clip-path: inset(100% 0 0 0); opacity: 0; }
+            67% { clip-path: inset(60% 0 22% 0); opacity: 0.85; }
+            71% { clip-path: inset(12% 0 72% 0); opacity: 0.75; }
+            75% { clip-path: inset(42% 0 38% 0); opacity: 0.9; }
+            79% { clip-path: inset(80% 0 5% 0); opacity: 0.7; }
         }
 
         /* Chaos Particle Canvas */
@@ -113,133 +161,250 @@
             height: 100%;
             z-index: -1;
             pointer-events: none;
-            opacity: 0.6;
+            opacity: 0.75;
         }
 
         .steam-gradient {
             background: linear-gradient(135deg, #171a21 0%, #1b2838 100%);
         }
-        
+
+        /* CTA Sheen Sweep */
+        .btn-sheen {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-sheen::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 70%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+        .btn-sheen:hover::after {
+            left: 140%;
+        }
+
+        /* Nav Link Animated Underline */
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: "";
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: #dc2626;
+            transition: width 0.3s ease, left 0.3s ease;
+        }
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 70%;
+            left: 15%;
+        }
+        .nav-link.active {
+            color: #ffffff;
+        }
+
+        /* Spotlight Card Glow */
+        .spotlight-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+        .spotlight-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(185, 28, 28, 0.16), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+        .spotlight-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -15px rgba(138, 0, 0, 0.35);
+        }
+        .spotlight-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Scroll Reveal */
         .fade-in-section {
             opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 1s ease-out, transform 1s ease-out;
-            will-change: opacity, visibility;
+            transform: translateY(28px) scale(0.985);
+            transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
         }
         .fade-in-section.is-visible {
             opacity: 1;
-            transform: none;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Lightbox Modal */
+        #lightbox {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        #lightbox.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .fade-in-section {
+                opacity: 1;
+                transform: none;
+            }
         }
     </style>
 </head>
-<body class="bg-chaos-dark text-gray-200 font-body overflow-x-hidden">
+<body class="bg-chaos-dark text-gray-200 font-body overflow-x-hidden selection:bg-chaos-red selection:text-white">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress" aria-hidden="true"></div>
 
     <!-- Background Animation -->
     <canvas id="chaosCanvas"></canvas>
 
     <!-- Navigation -->
-    <nav class="fixed w-full z-50 bg-black/80 backdrop-blur-md border-b border-white/10">
+    <nav id="navbar" class="fixed w-full z-50 bg-black/40 backdrop-blur-md border-b border-white/5 transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
-                <div class="flex-shrink-0 font-heading font-bold text-xl tracking-widest text-white uppercase">
-                    Egolast Games
-                </div>
+                <a href="#" class="flex items-center gap-3 flex-shrink-0 font-heading font-bold text-xl tracking-widest text-white uppercase group">
+                    <span class="w-8 h-8 rounded bg-chaos-red/20 border border-chaos-red/50 flex items-center justify-center group-hover:bg-chaos-red/40 group-hover:scale-105 transition-all">
+                        <i data-lucide="flame" class="w-4 h-4 text-red-500"></i>
+                    </span>
+                    <span>Egolast Games</span>
+                </a>
                 <div class="hidden md:block">
-                    <div class="ml-10 flex items-baseline space-x-8">
-                        <a href="#about" class="hover:text-chaos-red transition-colors px-3 py-2 rounded-md text-sm font-medium uppercase tracking-wider">Story</a>
-                        <a href="#features" class="hover:text-chaos-red transition-colors px-3 py-2 rounded-md text-sm font-medium uppercase tracking-wider">Features</a>
-                        <a href="#media" class="hover:text-chaos-red transition-colors px-3 py-2 rounded-md text-sm font-medium uppercase tracking-wider">Media</a>
-                        <a href="#creators" class="hover:text-chaos-red transition-colors px-3 py-2 rounded-md text-sm font-medium uppercase tracking-wider">Creators</a>
-                        <a href="https://store.steampowered.com/app/3477270/CHAOS_DWELLER_Havoc_Of_Tyranny/" target="_blank" class="bg-chaos-red hover:bg-red-700 text-white px-4 py-2 rounded-sm font-bold uppercase tracking-widest text-xs transition-all transform hover:scale-105 shadow-lg shadow-red-900/50">
+                    <div class="ml-10 flex items-center space-x-6">
+                        <a href="#about" class="nav-link text-gray-300 hover:text-white transition-colors px-3 py-2 text-sm font-medium uppercase tracking-wider">Story</a>
+                        <a href="#features" class="nav-link text-gray-300 hover:text-white transition-colors px-3 py-2 text-sm font-medium uppercase tracking-wider">Features</a>
+                        <a href="#media" class="nav-link text-gray-300 hover:text-white transition-colors px-3 py-2 text-sm font-medium uppercase tracking-wider">Media</a>
+                        <a href="#creators" class="nav-link text-gray-300 hover:text-white transition-colors px-3 py-2 text-sm font-medium uppercase tracking-wider">Creators</a>
+                        <a href="https://store.steampowered.com/app/3477270/CHAOS_DWELLER_Havoc_Of_Tyranny/" target="_blank" rel="noopener noreferrer" class="btn-sheen bg-chaos-red hover:bg-red-700 text-white px-5 py-2.5 rounded-sm font-bold uppercase tracking-widest text-xs transition-all transform hover:scale-105 shadow-lg shadow-red-900/50 border border-red-500/30">
                             Play on Steam
                         </a>
                     </div>
                 </div>
                 <!-- Mobile menu button -->
                 <div class="-mr-2 flex md:hidden">
-                    <button type="button" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none">
-                        <i data-lucide="menu"></i>
+                    <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" aria-expanded="false" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-white/10 focus:outline-none transition-colors">
+                        <i data-lucide="menu" id="menu-icon-open"></i>
+                        <i data-lucide="x" id="menu-icon-close" class="hidden"></i>
                     </button>
                 </div>
             </div>
         </div>
         <!-- Mobile Menu -->
-        <div class="hidden md:hidden bg-black/95" id="mobile-menu">
-            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 border-b border-gray-700">
-                <a href="#about" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Story</a>
-                <a href="#features" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Features</a>
-                <a href="#media" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Media</a>
-                <a href="#creators" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Creators</a>
-                <a href="https://store.steampowered.com/app/3477270/CHAOS_DWELLER_Havoc_Of_Tyranny/" class="text-chaos-red font-bold block px-3 py-2 rounded-md text-base">Wishlist on Steam</a>
+        <div class="hidden md:hidden bg-black/95 backdrop-blur-xl border-b border-white/10" id="mobile-menu">
+            <div class="px-4 pt-2 pb-4 space-y-1">
+                <a href="#about" class="mobile-nav-link text-gray-300 hover:text-white hover:bg-white/5 block px-3 py-2.5 rounded-md text-base font-medium transition-colors">Story</a>
+                <a href="#features" class="mobile-nav-link text-gray-300 hover:text-white hover:bg-white/5 block px-3 py-2.5 rounded-md text-base font-medium transition-colors">Features</a>
+                <a href="#media" class="mobile-nav-link text-gray-300 hover:text-white hover:bg-white/5 block px-3 py-2.5 rounded-md text-base font-medium transition-colors">Media</a>
+                <a href="#creators" class="mobile-nav-link text-gray-300 hover:text-white hover:bg-white/5 block px-3 py-2.5 rounded-md text-base font-medium transition-colors">Creators</a>
+                <a href="https://store.steampowered.com/app/3477270/CHAOS_DWELLER_Havoc_Of_Tyranny/" target="_blank" rel="noopener noreferrer" class="text-red-400 hover:text-red-300 font-bold block px-3 py-2.5 rounded-md text-base">Wishlist on Steam</a>
             </div>
         </div>
     </nav>
 
     <!-- Hero Section -->
-    <header class="relative h-screen flex items-center justify-center overflow-hidden">
-        <!-- Background Image with Overlay -->
-        <div class="absolute inset-0 z-0">
-            <img src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3477270/94bfb5f5206bb30c3ec125222291ed0ea1b25edc/header.jpg?t=1743796386" 
+    <header class="relative h-screen min-h-[680px] flex items-center justify-center overflow-hidden">
+        <!-- Background Image with Parallax & Overlay -->
+        <div class="absolute inset-0 z-0 overflow-hidden">
+            <img id="hero-bg"
+                 src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3477270/94bfb5f5206bb30c3ec125222291ed0ea1b25edc/header.jpg?t=1743796386" 
                  alt="Chaos Dweller Background" 
-                 class="w-full h-full object-cover opacity-40 scale-105 animate-pulse-slow">
-            <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black"></div>
-            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_0%,_#0a0a0a_100%)]"></div>
+                 class="w-full h-full object-cover opacity-45 scale-110 transition-transform duration-300 ease-out will-change-transform">
+            <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/30 to-black"></div>
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_0%,_#0a0a0a_95%)]"></div>
         </div>
 
-        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto mt-16">
+        <div class="relative z-10 text-center px-4 max-w-5xl mx-auto mt-16">
+            <div class="hero-stagger-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-chaos-red/15 border border-chaos-red/40 text-red-400 text-xs uppercase tracking-[0.25em] mb-6 backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                <span>Egolast Games Presents</span>
+            </div>
             
-            <div class="glitch-wrapper mb-4">
-                <h1 class="glitch text-5xl md:text-7xl lg:text-9xl font-heading font-black text-white uppercase leading-tight" data-text="CHAOS DWELLER">
+            <div class="glitch-wrapper mb-4 hero-stagger-2">
+                <h1 class="glitch text-5xl sm:text-6xl md:text-7xl lg:text-9xl font-heading font-black text-white uppercase leading-tight" data-text="CHAOS DWELLER">
                     CHAOS DWELLER
                 </h1>
             </div>
 
-            <h2 class="text-chaos-red tracking-[0.3em] text-lg md:text-2xl font-bold uppercase mb-8 animate-fade-in-up">Havoc Of Tyranny</h2>
+            <h2 class="text-red-500 tracking-[0.35em] text-base sm:text-lg md:text-2xl font-bold uppercase mb-8 hero-stagger-3">Havoc Of Tyranny</h2>
 
-            <p class="text-lg md:text-2xl text-gray-300 mb-10 max-w-2xl mx-auto font-light leading-relaxed">
+            <p class="text-lg md:text-2xl text-gray-300 mb-10 max-w-2xl mx-auto font-light leading-relaxed hero-stagger-3">
                 Fuel your rage. Earn your people's trust. <br> <span class="text-white font-bold">Rise to power.</span>
             </p>
 
-            <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
-                <a href="https://store.steampowered.com/app/3477270/CHAOS_DWELLER_Havoc_Of_Tyranny/" target="_blank" 
-                   class="group relative inline-flex items-center justify-center px-8 py-4 text-base font-bold text-white transition-all duration-200 steam-gradient border border-white/20 hover:border-blue-400 hover:shadow-[0_0_30px_rgba(59,130,246,0.5)] rounded-sm uppercase tracking-widest overflow-hidden">
-                    <span class="absolute inset-0 w-full h-full -mt-1 rounded-lg opacity-30 bg-gradient-to-b from-transparent via-transparent to-gray-700"></span>
-                    <i data-lucide="gamepad-2" class="w-6 h-6 mr-3"></i>
+            <div class="flex flex-col sm:flex-row gap-6 justify-center items-center hero-stagger-4">
+                <a href="https://store.steampowered.com/app/3477270/CHAOS_DWELLER_Havoc_Of_Tyranny/" target="_blank" rel="noopener noreferrer"
+                   class="btn-sheen group relative inline-flex items-center justify-center px-8 py-4 text-base font-bold text-white transition-all duration-300 steam-gradient border border-white/20 hover:border-blue-400 hover:shadow-[0_0_35px_rgba(59,130,246,0.55)] hover:-translate-y-0.5 rounded-sm uppercase tracking-widest">
+                    <i data-lucide="gamepad-2" class="w-6 h-6 mr-3 group-hover:rotate-12 transition-transform"></i>
                     <span>Wishlist on Steam</span>
                 </a>
                 
-                <a href="#about" class="text-sm uppercase tracking-widest text-gray-400 hover:text-white transition-colors border-b border-transparent hover:border-white pb-1">
-                    Discover the Lore
+                <a href="#about" class="group inline-flex items-center gap-2 text-sm uppercase tracking-widest text-gray-300 hover:text-white transition-colors border-b border-white/20 hover:border-chaos-red pb-1">
+                    <span>Discover the Lore</span>
+                    <i data-lucide="arrow-down" class="w-4 h-4 group-hover:translate-y-0.5 transition-transform"></i>
                 </a>
             </div>
         </div>
 
         <!-- Scroll Down Indicator -->
-        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce text-gray-500">
+        <a href="#about" aria-label="Scroll to Story" class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce text-gray-400 hover:text-white transition-colors">
             <i data-lucide="chevron-down" class="w-8 h-8"></i>
-        </div>
+        </a>
     </header>
 
     <!-- About / Lore Section -->
-    <section id="about" class="py-24 relative bg-black">
-        <div class="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-transparent to-black transform -translate-y-full"></div>
+    <section id="about" class="py-24 md:py-32 relative bg-black">
+        <div class="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-transparent to-black transform -translate-y-full pointer-events-none"></div>
         
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
                 <div class="fade-in-section order-2 lg:order-1">
-                    <div class="relative group">
-                        <div class="absolute -inset-1 bg-gradient-to-r from-red-900 to-purple-900 rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
-                        <img src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3477270/53cce475b569412ce7776e75aaff3149fe9ddd21/ss_53cce475b569412ce7776e75aaff3149fe9ddd21.1920x1080.jpg?t=1743796386" 
-                             alt="Gameplay Screenshot" 
-                             class="relative rounded-lg shadow-2xl border border-white/10 grayscale hover:grayscale-0 transition-all duration-700 w-full">
+                    <div class="relative group cursor-pointer" onclick="openLightbox('https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3477270/53cce475b569412ce7776e75aaff3149fe9ddd21/ss_53cce475b569412ce7776e75aaff3149fe9ddd21.1920x1080.jpg?t=1743796386', 'CHAOS DWELLER: Havoc Of Tyranny - Gameplay Screenshot')">
+                        <div class="absolute -inset-1 bg-gradient-to-r from-red-900 via-chaos-red to-purple-900 rounded-lg blur opacity-25 group-hover:opacity-60 transition duration-700"></div>
+                        <div class="relative overflow-hidden rounded-lg border border-white/10 shadow-2xl">
+                            <img src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3477270/53cce475b569412ce7776e75aaff3149fe9ddd21/ss_53cce475b569412ce7776e75aaff3149fe9ddd21.1920x1080.jpg?t=1743796386" 
+                                 alt="CHAOS DWELLER Gameplay Screenshot" 
+                                 class="w-full grayscale-[35%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700">
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <span class="px-4 py-2 rounded-full bg-black/80 border border-white/20 text-xs uppercase tracking-widest text-white flex items-center gap-2 backdrop-blur-md">
+                                    <i data-lucide="maximize-2" class="w-4 h-4 text-red-500"></i>
+                                    Inspect Screenshot
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 
                 <div class="fade-in-section order-1 lg:order-2">
+                    <span class="text-xs uppercase tracking-[0.25em] text-red-500 font-bold block mb-3">The Narrative</span>
                     <h2 class="text-4xl md:text-5xl font-heading font-bold text-white mb-6">
-                        A Kingdom <span class="text-chaos-red">Stolen</span>
+                        A Kingdom <span class="text-red-600">Stolen</span>
                     </h2>
-                    <div class="w-20 h-1 bg-chaos-red mb-8"></div>
+                    <div class="w-20 h-1 bg-gradient-to-r from-chaos-red to-red-500 mb-8"></div>
                     
                     <p class="text-gray-400 text-lg leading-relaxed mb-6">
                         Your birthright, your family, your very realm – all ripped away by treacherous usurpers. Cast adrift, you are consumed by a burning rage, a rage that fuels your people's desperate plea for justice.
@@ -249,13 +414,17 @@
                     </p>
                     
                     <ul class="space-y-4">
-                        <li class="flex items-start">
-                            <i data-lucide="sword" class="w-6 h-6 text-chaos-red mt-1 mr-3"></i>
-                            <span class="text-gray-300">Unravel the mysteries behind your enemies.</span>
+                        <li class="flex items-start group">
+                            <span class="w-8 h-8 rounded bg-chaos-red/15 border border-chaos-red/30 flex items-center justify-center mr-3 mt-0.5 group-hover:bg-chaos-red/30 transition-colors">
+                                <i data-lucide="sword" class="w-4 h-4 text-red-500"></i>
+                            </span>
+                            <span class="text-gray-300 pt-1">Unravel the mysteries behind your enemies.</span>
                         </li>
-                        <li class="flex items-start">
-                            <i data-lucide="crown" class="w-6 h-6 text-chaos-red mt-1 mr-3"></i>
-                            <span class="text-gray-300">Ascend to power in a realm of treachery.</span>
+                        <li class="flex items-start group">
+                            <span class="w-8 h-8 rounded bg-chaos-red/15 border border-chaos-red/30 flex items-center justify-center mr-3 mt-0.5 group-hover:bg-chaos-red/30 transition-colors">
+                                <i data-lucide="crown" class="w-4 h-4 text-red-500"></i>
+                            </span>
+                            <span class="text-gray-300 pt-1">Ascend to power in a realm of treachery.</span>
                         </li>
                     </ul>
                 </div>
@@ -264,18 +433,19 @@
     </section>
 
     <!-- Features Section -->
-    <section id="features" class="py-24 bg-chaos-gray relative">
+    <section id="features" class="py-24 md:py-32 bg-chaos-gray/80 relative border-y border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-16 fade-in-section">
+                <span class="text-xs uppercase tracking-[0.25em] text-red-500 font-bold block mb-3">Core Pillars</span>
                 <h2 class="text-4xl font-heading font-bold text-white uppercase tracking-wider">Key Features</h2>
-                <div class="w-24 h-1 bg-chaos-red mx-auto mt-4"></div>
+                <div class="w-24 h-1 bg-gradient-to-r from-transparent via-red-600 to-transparent mx-auto mt-4"></div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                 <!-- Feature 1 -->
-                <div class="bg-black/50 p-8 rounded-lg border border-white/5 hover:border-chaos-red/50 transition-colors duration-300 fade-in-section group">
-                    <div class="w-12 h-12 bg-chaos-red/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-chaos-red/20 transition-colors">
-                        <i data-lucide="book-open" class="w-6 h-6 text-chaos-red"></i>
+                <div class="spotlight-card bg-black/60 backdrop-blur-sm p-8 rounded-lg border border-white/10 hover:border-red-600/50 fade-in-section group">
+                    <div class="w-12 h-12 bg-chaos-red/15 border border-chaos-red/30 rounded-full flex items-center justify-center mb-6 group-hover:bg-chaos-red/30 group-hover:scale-110 transition-all duration-300">
+                        <i data-lucide="book-open" class="w-6 h-6 text-red-500"></i>
                     </div>
                     <h3 class="text-xl font-bold text-white mb-3 font-heading">Gripping Narrative</h3>
                     <p class="text-gray-400 text-sm leading-relaxed">
@@ -284,9 +454,9 @@
                 </div>
 
                 <!-- Feature 2 -->
-                <div class="bg-black/50 p-8 rounded-lg border border-white/5 hover:border-chaos-red/50 transition-colors duration-300 fade-in-section group" style="transition-delay: 100ms;">
-                    <div class="w-12 h-12 bg-chaos-red/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-chaos-red/20 transition-colors">
-                        <i data-lucide="heart-pulse" class="w-6 h-6 text-chaos-red"></i>
+                <div class="spotlight-card bg-black/60 backdrop-blur-sm p-8 rounded-lg border border-white/10 hover:border-red-600/50 fade-in-section group" style="transition-delay: 100ms;">
+                    <div class="w-12 h-12 bg-chaos-red/15 border border-chaos-red/30 rounded-full flex items-center justify-center mb-6 group-hover:bg-chaos-red/30 group-hover:scale-110 transition-all duration-300">
+                        <i data-lucide="heart-pulse" class="w-6 h-6 text-red-500"></i>
                     </div>
                     <h3 class="text-xl font-bold text-white mb-3 font-heading">Demon Hearts</h3>
                     <p class="text-gray-400 text-sm leading-relaxed">
@@ -295,9 +465,9 @@
                 </div>
 
                 <!-- Feature 3 -->
-                <div class="bg-black/50 p-8 rounded-lg border border-white/5 hover:border-chaos-red/50 transition-colors duration-300 fade-in-section group" style="transition-delay: 200ms;">
-                    <div class="w-12 h-12 bg-chaos-red/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-chaos-red/20 transition-colors">
-                        <i data-lucide="zap" class="w-6 h-6 text-chaos-red"></i>
+                <div class="spotlight-card bg-black/60 backdrop-blur-sm p-8 rounded-lg border border-white/10 hover:border-red-600/50 fade-in-section group" style="transition-delay: 200ms;">
+                    <div class="w-12 h-12 bg-chaos-red/15 border border-chaos-red/30 rounded-full flex items-center justify-center mb-6 group-hover:bg-chaos-red/30 group-hover:scale-110 transition-all duration-300">
+                        <i data-lucide="zap" class="w-6 h-6 text-red-500"></i>
                     </div>
                     <h3 class="text-xl font-bold text-white mb-3 font-heading">Dynamic Combos</h3>
                     <p class="text-gray-400 text-sm leading-relaxed">
@@ -306,9 +476,9 @@
                 </div>
 
                 <!-- Feature 4 -->
-                <div class="bg-black/50 p-8 rounded-lg border border-white/5 hover:border-chaos-red/50 transition-colors duration-300 fade-in-section group" style="transition-delay: 300ms;">
-                    <div class="w-12 h-12 bg-chaos-red/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-chaos-red/20 transition-colors">
-                        <i data-lucide="gem" class="w-6 h-6 text-chaos-red"></i>
+                <div class="spotlight-card bg-black/60 backdrop-blur-sm p-8 rounded-lg border border-white/10 hover:border-red-600/50 fade-in-section group" style="transition-delay: 300ms;">
+                    <div class="w-12 h-12 bg-chaos-red/15 border border-chaos-red/30 rounded-full flex items-center justify-center mb-6 group-hover:bg-chaos-red/30 group-hover:scale-110 transition-all duration-300">
+                        <i data-lucide="gem" class="w-6 h-6 text-red-500"></i>
                     </div>
                     <h3 class="text-xl font-bold text-white mb-3 font-heading">Evolving Loot</h3>
                     <p class="text-gray-400 text-sm leading-relaxed">
@@ -320,32 +490,34 @@
     </section>
 
     <!-- Media / CTA Section -->
-    <section id="media" class="py-24 bg-black relative overflow-hidden">
+    <section id="media" class="py-24 md:py-32 bg-black relative overflow-hidden">
         <!-- Background decorative blob -->
-        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-red-900/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-red-900/15 rounded-full blur-[120px] pointer-events-none"></div>
 
         <div class="max-w-4xl mx-auto px-4 text-center relative z-10 fade-in-section">
-            <h2 class="text-3xl md:text-5xl font-heading font-bold text-white mb-8">Join the Chaos</h2>
-            <p class="text-gray-400 text-lg mb-12">
+            <span class="text-xs uppercase tracking-[0.25em] text-red-500 font-bold block mb-3">Steam Store</span>
+            <h2 class="text-3xl md:text-5xl font-heading font-bold text-white mb-6">Join the Chaos</h2>
+            <p class="text-gray-400 text-lg mb-12 max-w-2xl mx-auto">
                 The usurpers are waiting. Your people are calling. Will you answer?
             </p>
 
-            <div class="bg-gray-900/80 p-8 rounded-xl border border-gray-800 backdrop-blur-sm shadow-2xl">
+            <div class="spotlight-card bg-gray-900/80 p-8 rounded-xl border border-white/10 hover:border-red-600/40 backdrop-blur-md shadow-2xl">
                 <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-                    <div class="flex items-center gap-4 text-left">
+                    <div class="flex items-center gap-5 text-left">
                         <img src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3477270/94bfb5f5206bb30c3ec125222291ed0ea1b25edc/header.jpg?t=1743796386" 
-                             alt="Game Capsule" class="w-32 h-auto rounded shadow-lg hidden sm:block">
+                             alt="CHAOS DWELLER Steam Capsule" class="w-36 h-auto rounded shadow-lg border border-white/10 hidden sm:block">
                         <div>
-                            <h3 class="text-xl font-bold text-white">CHAOS DWELLER</h3>
-                            <div class="flex items-center mt-1 space-x-2">
-                                <span class="bg-blue-600 text-[10px] font-bold px-2 py-0.5 rounded text-white uppercase">Early Access</span>
-                                <span class="text-gray-400 text-sm">Action RPG</span>
+                            <h3 class="text-xl font-bold text-white font-heading tracking-wide">CHAOS DWELLER</h3>
+                            <p class="text-xs text-gray-400 mt-0.5">Havoc Of Tyranny</p>
+                            <div class="flex items-center mt-2 space-x-2">
+                                <span class="bg-blue-600/90 border border-blue-400/30 text-[10px] font-bold px-2.5 py-0.5 rounded text-white uppercase tracking-wider">Early Access</span>
+                                <span class="text-gray-400 text-xs uppercase tracking-wider">Action RPG</span>
                             </div>
                         </div>
                     </div>
                     
-                    <a href="https://store.steampowered.com/app/3477270/CHAOS_DWELLER_Havoc_Of_Tyranny/" target="_blank"
-                       class="w-full md:w-auto px-8 py-3 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 text-white font-bold rounded shadow-[0_0_15px_rgba(34,197,94,0.4)] transition-all transform hover:-translate-y-1">
+                    <a href="https://store.steampowered.com/app/3477270/CHAOS_DWELLER_Havoc_Of_Tyranny/" target="_blank" rel="noopener noreferrer"
+                       class="btn-sheen w-full md:w-auto px-8 py-3.5 bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-500 hover:to-emerald-400 text-white font-bold rounded shadow-[0_0_20px_rgba(34,197,94,0.4)] hover:shadow-[0_0_30px_rgba(34,197,94,0.65)] transition-all transform hover:-translate-y-0.5 uppercase tracking-wider text-sm">
                         Available on Steam
                     </a>
                 </div>
@@ -354,34 +526,37 @@
     </section>
 
     <!-- Creators Section -->
-    <section id="creators" class="py-24 bg-black relative">
+    <section id="creators" class="py-24 md:py-32 bg-black relative border-t border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-16 fade-in-section">
+                <span class="text-xs uppercase tracking-[0.25em] text-red-500 font-bold block mb-3">Behind the Realm</span>
                 <h2 class="text-4xl font-heading font-bold text-white uppercase tracking-wider">The Creators</h2>
-                <div class="w-24 h-1 bg-chaos-red mx-auto mt-4"></div>
+                <div class="w-24 h-1 bg-gradient-to-r from-transparent via-red-600 to-transparent mx-auto mt-4"></div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-4xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-4xl mx-auto">
                 <!-- Creator 1: HashashiNoKami -->
-                <div class="bg-chaos-gray/30 p-10 rounded-lg border border-white/5 flex flex-col items-center text-center fade-in-section group">
-                    <div class="w-24 h-24 bg-chaos-red/10 rounded-full flex items-center justify-center mb-6 border border-chaos-red/20 group-hover:border-chaos-red/50 transition-colors">
-                        <i data-lucide="user" class="w-12 h-12 text-chaos-red"></i>
+                <div class="spotlight-card bg-chaos-gray/40 p-10 rounded-xl border border-white/10 hover:border-white/20 flex flex-col items-center text-center fade-in-section group">
+                    <div class="w-24 h-24 bg-chaos-red/10 rounded-full flex items-center justify-center mb-6 border border-chaos-red/20 group-hover:border-chaos-red/50 group-hover:scale-105 transition-all duration-300">
+                        <i data-lucide="palette" class="w-10 h-10 text-red-500"></i>
                     </div>
                     <h3 class="text-2xl font-bold text-white mb-2 font-heading">HashashiNoKami</h3>
+                    <span class="text-xs uppercase tracking-widest text-red-400/80 mb-3">Creative &amp; Art Lead</span>
                     <p class="text-gray-400 text-sm mb-8">Story Master and Lead 3D/2D Artist etc.</p>
-                    <button disabled class="w-full py-3 bg-gray-800 text-gray-500 font-bold rounded cursor-not-allowed uppercase tracking-widest text-sm">
-                        Coming Soon
+                    <button disabled class="w-full py-3 bg-white/5 border border-white/10 text-gray-500 font-bold rounded cursor-not-allowed uppercase tracking-widest text-xs">
+                        Profile Coming Soon
                     </button>
                 </div>
 
                 <!-- Creator 2: Suuji -->
-                <div class="bg-chaos-gray/30 p-10 rounded-lg border border-white/5 flex flex-col items-center text-center fade-in-section group" style="transition-delay: 100ms;">
-                    <div class="w-24 h-24 bg-chaos-red/10 rounded-full flex items-center justify-center mb-6 border border-chaos-red/20 group-hover:border-chaos-red/50 transition-colors">
-                        <i data-lucide="user" class="w-12 h-12 text-chaos-red"></i>
+                <div class="spotlight-card bg-chaos-gray/40 p-10 rounded-xl border border-white/10 hover:border-red-600/50 flex flex-col items-center text-center fade-in-section group" style="transition-delay: 120ms;">
+                    <div class="w-24 h-24 bg-chaos-red/15 rounded-full flex items-center justify-center mb-6 border border-chaos-red/30 group-hover:border-red-500 group-hover:scale-105 transition-all duration-300">
+                        <i data-lucide="terminal" class="w-10 h-10 text-red-500"></i>
                     </div>
                     <h3 class="text-2xl font-bold text-white mb-2 font-heading">Suuji</h3>
+                    <span class="text-xs uppercase tracking-widest text-red-400 mb-3">Systems &amp; Engine Lead</span>
                     <p class="text-gray-400 text-sm mb-8">Lead Programmer and Systems Master etc.</p>
-                    <a href="CreatorPages/Suuji.html" class="w-full py-3 bg-chaos-red hover:bg-red-700 text-white font-bold rounded text-center uppercase tracking-widest text-sm transition-all transform hover:scale-105 shadow-lg shadow-red-900/50">
+                    <a href="CreatorPages/Suuji.html" class="btn-sheen w-full py-3 bg-chaos-red hover:bg-red-700 text-white font-bold rounded text-center uppercase tracking-widest text-xs transition-all transform hover:scale-[1.02] shadow-lg shadow-red-900/50">
                         View Profile
                     </a>
                 </div>
@@ -390,63 +565,188 @@
     </section>
 
     <!-- Footer -->
-    <footer class="bg-black border-t border-white/5 py-12">
+    <footer class="bg-black border-t border-white/10 py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row justify-between items-center">
-                <div class="mb-6 md:mb-0 text-center md:text-left">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="text-center md:text-left">
                     <span class="text-2xl font-heading font-bold text-white uppercase tracking-widest">Egolast Games</span>
-                    <p class="text-gray-500 text-sm mt-2">© 2025 Egolast Games. All rights reserved.</p>
+                    <p class="text-gray-500 text-sm mt-2">© 2026 Egolast Games. All rights reserved.</p>
                 </div>
                 
-                <div class="flex space-x-6">
-                    <a href="https://www.youtube.com/@egolastgames" target="_blank" class="text-gray-400 hover:text-white transition-colors">
+                <div class="flex items-center space-x-6">
+                    <a href="https://www.youtube.com/@egolastgames" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-red-500 hover:-translate-y-0.5 transition-all">
                         <span class="sr-only">YouTube</span>
-                        <i data-lucide="youtube" class="w-6 h-6"></i>
-                    </a>
-                    <a href="https://x.com/EgolastGames" target="_blank" class="text-gray-400 hover:text-white transition-colors">
-                        <span class="sr-only">X</span>
                         <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                        </svg>
+                    </a>
+                    <a href="https://x.com/EgolastGames" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-white hover:-translate-y-0.5 transition-all">
+                        <span class="sr-only">X</span>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"></path>
                         </svg>
                     </a>
-                    <a href="https://www.instagram.com/games.egolast" target="_blank" class="text-gray-400 hover:text-white transition-colors">
+                    <a href="https://www.instagram.com/games.egolast" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-pink-500 hover:-translate-y-0.5 transition-all">
                         <span class="sr-only">Instagram</span>
-                        <i data-lucide="instagram" class="w-6 h-6"></i>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                    </a>
+                    <a href="#" aria-label="Back to Top" class="ml-2 w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:border-chaos-red transition-all">
+                        <i data-lucide="arrow-up" class="w-4 h-4"></i>
                     </a>
                 </div>
             </div>
         </div>
     </footer>
 
+    <!-- Screenshot Lightbox Modal -->
+    <div id="lightbox" class="fixed inset-0 z-[100] bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onclick="closeLightbox(event)">
+        <button type="button" onclick="closeLightbox()" aria-label="Close Lightbox" class="absolute top-6 right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-chaos-red text-white flex items-center justify-center transition-colors">
+            <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <div class="max-w-6xl w-full" onclick="event.stopPropagation()">
+            <img id="lightbox-img" src="" alt="" class="w-full max-h-[85vh] object-contain rounded-lg border border-white/15 shadow-2xl">
+            <p id="lightbox-caption" class="text-center text-gray-400 text-sm mt-3 font-heading tracking-wider"></p>
+        </div>
+    </div>
+
     <!-- Scripts -->
     <script>
         // Initialize Icons
         lucide.createIcons();
 
-        // Scroll Reveal Animation using Intersection Observer
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: "0px 0px -50px 0px"
-        };
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        const observer = new IntersectionObserver((entries) => {
+        // Scroll Progress Bar & Navbar State
+        const scrollProgress = document.getElementById('scroll-progress');
+        const navbar = document.getElementById('navbar');
+        const heroBg = document.getElementById('hero-bg');
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+            scrollProgress.style.width = `${progress}%`;
+
+            if (scrollTop > 40) {
+                navbar.classList.add('bg-black/90', 'border-white/15', 'shadow-lg', 'shadow-black/60');
+                navbar.classList.remove('bg-black/40', 'border-white/5');
+            } else {
+                navbar.classList.remove('bg-black/90', 'border-white/15', 'shadow-lg', 'shadow-black/60');
+                navbar.classList.add('bg-black/40', 'border-white/5');
+            }
+
+            if (!prefersReducedMotion && heroBg && scrollTop < window.innerHeight) {
+                heroBg.style.transform = `scale(1.1) translateY(${scrollTop * 0.15}px)`;
+            }
+        }, { passive: true });
+
+        // Mobile Menu Toggle & Auto-Close
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIconOpen = document.getElementById('menu-icon-open');
+        const menuIconClose = document.getElementById('menu-icon-close');
+
+        function toggleMobileMenu(forceClose = false) {
+            const isHidden = forceClose ? false : mobileMenu.classList.contains('hidden');
+            if (isHidden) {
+                mobileMenu.classList.remove('hidden');
+                menuIconOpen.classList.add('hidden');
+                menuIconClose.classList.remove('hidden');
+                mobileMenuBtn.setAttribute('aria-expanded', 'true');
+            } else {
+                mobileMenu.classList.add('hidden');
+                menuIconOpen.classList.remove('hidden');
+                menuIconClose.classList.add('hidden');
+                mobileMenuBtn.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => toggleMobileMenu(true));
+        });
+
+        // Scroll Reveal Animation using Intersection Observer
+        const revealObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     entry.target.classList.add('is-visible');
-                    observer.unobserve(entry.target);
+                    revealObserver.unobserve(entry.target);
                 }
             });
-        }, observerOptions);
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
         document.querySelectorAll('.fade-in-section').forEach(section => {
-            observer.observe(section);
+            revealObserver.observe(section);
         });
 
-        // Chaos Particles Animation (Canvas)
+        // Active Section Nav Highlighting
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('section[id]');
+        const navObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    navLinks.forEach(link => {
+                        link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+                    });
+                }
+            });
+        }, { threshold: 0.35 });
+
+        sections.forEach(sec => navObserver.observe(sec));
+
+        // Spotlight Card Cursor Tracking
+        document.querySelectorAll('.spotlight-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+            });
+        });
+
+        // Screenshot Lightbox
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+
+        function openLightbox(src, caption) {
+            lightboxImg.src = src;
+            lightboxImg.alt = caption;
+            lightboxCaption.textContent = caption;
+            lightbox.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && lightbox.classList.contains('open')) {
+                closeLightbox();
+            }
+        });
+
+        // Chaos Ember & Constellation Particles (Canvas)
         const canvas = document.getElementById('chaosCanvas');
         const ctx = canvas.getContext('2d');
         let width, height;
         let particles = [];
+        const mouse = { x: null, y: null, radius: 130 };
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        }, { passive: true });
+
+        window.addEventListener('mouseleave', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
 
         function resize() {
             width = canvas.width = window.innerWidth;
@@ -455,25 +755,38 @@
 
         class Particle {
             constructor() {
-                this.reset();
+                this.reset(true);
             }
 
-            reset() {
+            reset(initial = false) {
                 this.x = Math.random() * width;
-                this.y = Math.random() * height;
-                this.size = Math.random() * 2 + 0.5;
-                this.speedX = (Math.random() - 0.5) * 0.5;
-                this.speedY = (Math.random() - 0.5) * 0.5;
-                this.opacity = Math.random() * 0.5;
-                this.color = Math.random() > 0.8 ? '#8a0000' : '#333333'; // Red or Dark Grey
+                this.y = initial ? Math.random() * height : height + 10;
+                this.size = Math.random() * 2.2 + 0.6;
+                this.speedX = (Math.random() - 0.5) * 0.45;
+                this.speedY = -(Math.random() * 0.55 + 0.15); // Subtle upward ember drift
+                this.opacity = Math.random() * 0.55 + 0.15;
+                this.isEmber = Math.random() > 0.65;
+                this.color = this.isEmber ? '#b91c1c' : '#3f3f46';
             }
 
             update() {
                 this.x += this.speedX;
                 this.y += this.speedY;
 
-                if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
-                    this.reset();
+                // Subtle mouse repulsion
+                if (mouse.x !== null && mouse.y !== null) {
+                    const dx = this.x - mouse.x;
+                    const dy = this.y - mouse.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < mouse.radius && dist > 0) {
+                        const force = (mouse.radius - dist) / mouse.radius;
+                        this.x += (dx / dist) * force * 1.4;
+                        this.y += (dy / dist) * force * 1.4;
+                    }
+                }
+
+                if (this.x < -10 || this.x > width + 10 || this.y < -10) {
+                    this.reset(false);
                 }
             }
 
@@ -488,7 +801,7 @@
 
         function initParticles() {
             particles = [];
-            const particleCount = Math.min(window.innerWidth / 10, 100); // Responsive count
+            const particleCount = Math.min(Math.floor(window.innerWidth / 14), 90);
             for (let i = 0; i < particleCount; i++) {
                 particles.push(new Particle());
             }
@@ -496,17 +809,34 @@
 
         function animate() {
             ctx.clearRect(0, 0, width, height);
-            
-            // Connect particles subtly
-            ctx.strokeStyle = '#8a0000';
-            ctx.lineWidth = 0.5;
-            
-            particles.forEach(p => {
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
                 p.update();
                 p.draw();
-            });
 
-            requestAnimationFrame(animate);
+                // Connect nearby crimson embers subtly
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dx = p.x - p2.x;
+                    const dy = p.y - p2.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 110) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = '#8a0000';
+                        ctx.globalAlpha = (1 - dist / 110) * 0.18;
+                        ctx.lineWidth = 0.6;
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            ctx.globalAlpha = 1;
+
+            if (!prefersReducedMotion) {
+                requestAnimationFrame(animate);
+            }
         }
 
         window.addEventListener('resize', () => {

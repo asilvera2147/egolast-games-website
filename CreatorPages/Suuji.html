@@ -305,16 +305,21 @@
         }
 
         @media (max-width: 1100px) {
-            #system-ui { grid-template-columns: 1fr; height: auto; }
+            body { overflow-y: auto; height: auto; }
+            #system-ui { grid-template-columns: 1fr; height: auto; padding: 1rem; }
+            .identity-panel { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
             .inspector-panel, .code-panel, .social-panel { grid-column: span 1; }
             .inspector-grid { grid-template-columns: 1fr; }
+            .code-panel { max-height: 360px; }
         }
     </style>
 </head>
 <body>
 
     <canvas id="kinetic-canvas"></canvas>
-    <div id="boot-screen"></div>
+    <div id="boot-screen" title="Click or press any key to skip">
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1rem; letter-spacing: 2px;">[CLICK OR PRESS ANY KEY TO SKIP]</div>
+    </div>
 
     <main id="system-ui">
         <!-- Identity Header -->
@@ -407,9 +412,11 @@
             currentPos = newPos;
             thumb.style.left = `${newPos}px`;
 
-            // Visual feedback - opacity of text
+            // Visual feedback - opacity of text & dynamic glow
             const progress = (newPos - 4) / (maxPos - 4);
             document.querySelector('.redirect-text').style.opacity = 1 - progress;
+            sliderContainer.style.borderColor = `rgba(0, 229, 255, ${0.2 + progress * 0.7})`;
+            sliderContainer.style.boxShadow = `0 0 ${progress * 24}px rgba(0, 229, 255, ${progress * 0.4})`;
         };
 
         const handleEnd = () => {
@@ -429,6 +436,8 @@
                 thumb.style.left = '4px';
                 currentPos = 4;
                 document.querySelector('.redirect-text').style.opacity = 1;
+                sliderContainer.style.borderColor = 'rgba(0, 229, 255, 0.2)';
+                sliderContainer.style.boxShadow = 'none';
             }
         };
 
@@ -559,21 +568,31 @@ public class BambooStandManager : MonoBehaviour
             "> STREAM_ESTABLISHED."
         ];
         const boot = document.getElementById('boot-screen');
+        let bootFinished = false;
+
+        function finishBoot() {
+            if (bootFinished) return;
+            bootFinished = true;
+            boot.style.opacity = '0';
+            document.getElementById('system-ui').style.opacity = '1';
+            setTimeout(() => {
+                boot.style.display = 'none';
+                typeCode();
+            }, 600);
+        }
+
+        boot.addEventListener('click', finishBoot);
+        window.addEventListener('keydown', finishBoot, { once: true });
+
         logs.forEach((t, i) => {
             setTimeout(() => {
+                if (bootFinished) return;
                 const d = document.createElement('div');
                 d.className = 'log-line';
                 d.textContent = t;
                 boot.appendChild(d);
-                if(i === logs.length-1) {
-                    setTimeout(() => {
-                        boot.style.opacity = '0';
-                        document.getElementById('system-ui').style.opacity = '1';
-                        setTimeout(() => {
-                            boot.style.display = 'none';
-                            typeCode();
-                        }, 600);
-                    }, 800);
+                if (i === logs.length - 1) {
+                    setTimeout(finishBoot, 800);
                 }
             }, i * 150);
         });
